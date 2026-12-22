@@ -1,0 +1,83 @@
+import { Link, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import RequireAuth from './components/RequireAuth'
+import { AuthProvider } from './context/AuthContext'
+import { CartProvider } from './context/CartContext'
+import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import CheckoutCancelled from './pages/CheckoutCancelled'
+import CheckoutSuccess from './pages/CheckoutSuccess'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Orders from './pages/Orders'
+import ProductDetail from './pages/ProductDetail'
+import Register from './pages/Register'
+
+function NotFound() {
+  return (
+    <div>
+      <h1 className="mb-2 text-2xl font-bold">Page not found</h1>
+      <Link to="/" className="text-amber-700 underline">
+        Back to the shop
+      </Link>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <CartProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="products/:slug" element={<ProductDetail />} />
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+            <Route
+              path="cart"
+              element={
+                <RequireAuth>
+                  <Cart />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="checkout"
+              element={
+                <RequireAuth>
+                  <Checkout />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="checkout/success"
+              element={
+                <RequireAuth>
+                  <CheckoutSuccess />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="checkout/cancelled"
+              element={
+                <RequireAuth>
+                  <CheckoutCancelled />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="orders"
+              element={
+                <RequireAuth>
+                  <Orders />
+                </RequireAuth>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </CartProvider>
+    </AuthProvider>
+  )
+}

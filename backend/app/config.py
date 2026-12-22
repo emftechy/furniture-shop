@@ -17,6 +17,13 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     # Comma-separated list of allowed browser origins (your React dev server, later your live domain).
+    # Stripe. Use sk_test_... keys in development and sk_live_... only in production.
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+    # Where Stripe sends the customer back to (your React app).
+    frontend_url: str = "http://localhost:5173"
+    # Unpaid orders are cancelled and their stock released after this many minutes (Stripe minimum is 30).
+    checkout_expiry_minutes: int = 30
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     @property

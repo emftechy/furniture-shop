@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import models  # noqa: F401  (registers the tables with SQLAlchemy)
 from .config import get_settings
 from .database import Base, engine
-from .routers import auth, cart, orders, products
+from .routers import auth, cart, orders, payments, products
 
 settings = get_settings()
 
@@ -34,6 +34,8 @@ app.include_router(products.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(orders.admin_router)
+app.include_router(payments.router)
+app.include_router(payments.webhook_router)
 
 
 @app.get("/health", tags=["meta"])

@@ -154,8 +154,13 @@ class OrderOut(OrderCreate):
     id: int
     status: OrderStatus
     total_pence: int
+    paid_at: Optional[datetime] = None
     created_at: datetime
     items: List[OrderItemOut]
+
+
+class CheckoutSessionOut(BaseModel):
+    checkout_url: str
 
 
 class OrderStatusUpdate(BaseModel):

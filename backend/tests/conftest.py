@@ -3,6 +3,9 @@ import os
 # These must be set before the app is imported, so tests never touch a real database.
 os.environ["SECRET_KEY"] = "test-secret-key-used-only-by-the-test-suite"
 os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["STRIPE_SECRET_KEY"] = "sk_test_dummy"
+os.environ["STRIPE_WEBHOOK_SECRET"] = "whsec_test"
+os.environ["FRONTEND_URL"] = "http://localhost:5173"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

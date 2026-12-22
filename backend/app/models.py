@@ -91,6 +91,8 @@ class Order(Base):
     postcode: Mapped[str] = mapped_column(String(20))
     country: Mapped[str] = mapped_column(String(2), default="GB")
     phone: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    stripe_session_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
+    paid_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     user: Mapped[User] = relationship(back_populates="orders")
