@@ -165,3 +165,7 @@ class CheckoutSessionOut(BaseModel):
 
 class OrderStatusUpdate(BaseModel):
     status: OrderStatus
+
+
+class UploadOut(BaseModel):
+    url: str

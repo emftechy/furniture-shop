@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatPrice } from '../api'
+import { imageUrl } from '../images'
 
 export default function ProductCard({ product }) {
   const soldOut = product.stock <= 0
@@ -11,7 +12,7 @@ export default function ProductCard({ product }) {
     >
       <div className="flex h-40 items-center justify-center bg-amber-100 text-5xl font-bold text-amber-700/60">
         {product.image_url ? (
-          <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
+          <img src={imageUrl(product.image_url, 600)} alt={product.name} className="h-full w-full object-cover" />
         ) : (
           product.category.name.charAt(0)
         )}

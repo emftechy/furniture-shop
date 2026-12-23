@@ -5,6 +5,9 @@ os.environ["SECRET_KEY"] = "test-secret-key-used-only-by-the-test-suite"
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["STRIPE_SECRET_KEY"] = "sk_test_dummy"
 os.environ["STRIPE_WEBHOOK_SECRET"] = "whsec_test"
+os.environ["CLOUDINARY_CLOUD_NAME"] = "demo"
+os.environ["CLOUDINARY_API_KEY"] = "123"
+os.environ["CLOUDINARY_API_SECRET"] = "secret"
 os.environ["FRONTEND_URL"] = "http://localhost:5173"
 
 import pytest  # noqa: E402

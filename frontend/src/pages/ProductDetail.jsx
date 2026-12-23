@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, formatPrice } from '../api'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { imageUrl } from '../images'
 import { inputClass, primaryButton } from '../ui'
 
 export default function ProductDetail() {
@@ -69,7 +70,7 @@ export default function ProductDetail() {
       <div className="mt-4 grid gap-8 md:grid-cols-2">
         <div className="flex h-72 items-center justify-center rounded-lg bg-amber-100 text-7xl font-bold text-amber-700/60">
           {product.image_url ? (
-            <img src={product.image_url} alt={product.name} className="h-full w-full rounded-lg object-cover" />
+            <img src={imageUrl(product.image_url, 1000)} alt={product.name} className="h-full w-full rounded-lg object-cover" />
           ) : (
             product.category.name.charAt(0)
           )}

@@ -1,5 +1,6 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import RequireAdmin from './components/RequireAdmin'
 import RequireAuth from './components/RequireAuth'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
@@ -12,6 +13,10 @@ import Login from './pages/Login'
 import Orders from './pages/Orders'
 import ProductDetail from './pages/ProductDetail'
 import Register from './pages/Register'
+import AdminLayout from './pages/admin/AdminLayout'
+import AdminOrders from './pages/admin/AdminOrders'
+import AdminProducts from './pages/admin/AdminProducts'
+import ProductForm from './pages/admin/ProductForm'
 
 function NotFound() {
   return (
@@ -74,6 +79,20 @@ export default function App() {
                 </RequireAuth>
               }
             />
+            <Route
+              path="admin"
+              element={
+                <RequireAdmin>
+                  <AdminLayout />
+                </RequireAdmin>
+              }
+            >
+              <Route index element={<Navigate to="orders" replace />} />
+              <Route path="orders" element={<AdminOrders />} />
+              <Route path="products" element={<AdminProducts />} />
+              <Route path="products/new" element={<ProductForm />} />
+              <Route path="products/:slug/edit" element={<ProductForm />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

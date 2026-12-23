@@ -34,6 +34,11 @@ export default function Layout() {
                 <NavLink to="/orders" className={navLink}>
                   My orders
                 </NavLink>
+                {user.is_admin && (
+                  <NavLink to="/admin" className={navLink}>
+                    Admin
+                  </NavLink>
+                )}
                 <span className="hidden text-gray-500 sm:inline">
                   Hi, {user.full_name.split(' ')[0]}
                 </span>

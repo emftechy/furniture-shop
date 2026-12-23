@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     # Stripe. Use sk_test_... keys in development and sk_live_... only in production.
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
+    # Cloudinary (product image hosting).
+    cloudinary_cloud_name: str = ""
+    cloudinary_api_key: str = ""
+    cloudinary_api_secret: str = ""
     # Where Stripe sends the customer back to (your React app).
     frontend_url: str = "http://localhost:5173"
     # Unpaid orders are cancelled and their stock released after this many minutes (Stripe minimum is 30).
