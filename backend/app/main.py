@@ -2,10 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401  (registers the tables with SQLAlchemy)
-from .config import get_settings
+from .config import check_production_settings, get_settings
 from .routers import auth, cart, orders, payments, products, uploads
 
 settings = get_settings()
+check_production_settings(settings)
 
 
 # Tables are created and changed with Alembic migrations (`alembic upgrade head`), not at start-up.
@@ -27,9 +28,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if settings.environment.lower() == "production":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
+
+
 app.include_router(auth.router)
 app.include_router(products.category_router)
 app.include_router(products.router)
+app.include_router(products.admin_router)
 app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(orders.admin_router)

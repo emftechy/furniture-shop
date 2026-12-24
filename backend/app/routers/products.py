@@ -18,6 +18,7 @@ from ..utils import slugify, unique_slug
 
 router = APIRouter(prefix="/products", tags=["products"])
 category_router = APIRouter(prefix="/categories", tags=["categories"])
+admin_router = APIRouter(prefix="/admin/products", tags=["admin"])
 
 
 # ---------- Categories ----------
@@ -133,3 +134,34 @@ def delete_product(product_id: int, db: DbSession, admin: AdminUser):
     product.is_active = False
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- Hidden products (admin only) ----------
+@admin_router.get("/hidden", response_model=ProductPage)
+def list_hidden_products(
+    db: DbSession,
+    admin: AdminUser,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=15, ge=1, le=60),
+):
+    filters = select(Product).where(Product.is_active.is_(False))
+    total = db.scalar(select(func.count()).select_from(filters.subquery())) or 0
+    rows = db.scalars(
+        filters.options(selectinload(Product.category))
+        .order_by(Product.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return ProductPage(items=[ProductOut.model_validate(r) for r in rows], total=total, page=page, page_size=page_size)
+
+
+@admin_router.post("/{product_id}/restore", response_model=ProductOut)
+def restore_product(product_id: int, db: DbSession, admin: AdminUser):
+    product = db.get(Product, product_id)
+    if product is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+    if product.is_active:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This product is already visible")
+    product.is_active = True
+    db.commit()
+    return db.scalar(select(Product).options(selectinload(Product.category)).where(Product.id == product_id))

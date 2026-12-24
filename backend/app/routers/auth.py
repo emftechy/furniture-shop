@@ -5,6 +5,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 
 from .. import mailer
+from ..ratelimit import limit, limiter
 from ..config import get_settings
 from ..deps import CurrentUser, DbSession
 from ..models import User
@@ -21,7 +22,12 @@ from ..security import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=UserOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit("register", 10, 3600))],
+)
 def register(payload: UserCreate, db: DbSession):
     email = payload.email.lower()
     if db.scalar(select(User).where(User.email == email)):
@@ -33,7 +39,7 @@ def register(payload: UserCreate, db: DbSession):
     return user
 
 
-@router.post("/login", response_model=Token)
+@router.post("/login", response_model=Token, dependencies=[Depends(limit("login", 10, 60))])
 def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DbSession):
     # The login form field is called "username", but we use it for the email address.
     user = db.scalar(select(User).where(User.email == form.username.lower()))
@@ -51,10 +57,18 @@ def me(user: CurrentUser):
     return user
 
 
-@router.post("/forgot-password", response_model=MessageOut, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/forgot-password",
+    response_model=MessageOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(limit("forgot", 5, 3600))],
+)
 def forgot_password(payload: ForgotPassword, background: BackgroundTasks, db: DbSession):
     """Email a reset link. The reply is identical whether or not the email has an account."""
     settings = get_settings()
+    if settings.rate_limit_enabled:
+        # Also limit per email address, so nobody can flood one person's inbox from many IP addresses.
+        limiter.hit(f"forgot-email:{payload.email.lower()}", 3, 3600)
     user = db.scalar(select(User).where(User.email == payload.email.lower()))
     if user is not None and user.is_active:
         token = create_password_reset_token(user.id, user.hashed_password)
@@ -65,7 +79,7 @@ def forgot_password(payload: ForgotPassword, background: BackgroundTasks, db: Db
     return MessageOut(message="If that email has an account, we have sent a link to reset the password.")
 
 
-@router.post("/reset-password", response_model=MessageOut)
+@router.post("/reset-password", response_model=MessageOut, dependencies=[Depends(limit("reset", 10, 3600))])
 def reset_password(payload: ResetPassword, db: DbSession):
     invalid = HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This reset link is invalid or has expired")
     decoded = read_password_reset_token(payload.token)

@@ -37,6 +37,14 @@ def fresh_database():
     yield
 
 
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    from app.ratelimit import limiter
+
+    limiter.reset()
+    yield
+
+
 @pytest.fixture
 def client():
     with TestClient(app) as test_client:

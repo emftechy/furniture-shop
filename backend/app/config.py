@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     app_name: str = "Furniture Store API"
     # SQLite by default so local development never touches a live database.
     database_url: str = "sqlite:///./furniture.db"
+    # "development" or "production". Production turns on extra safety checks at start-up.
+    environment: str = "development"
+    # Limits login, register and password-reset attempts. Switch off only for debugging.
+    rate_limit_enabled: bool = True
+    # Set true behind a trusted proxy such as Railway, so limits use each visitor's real IP address.
+    trust_proxy_headers: bool = False
     # Set to false in production to hide /docs, /redoc and /openapi.json.
     enable_docs: bool = True
     # Required: no default on purpose, so a missing secret fails loudly.
@@ -45,3 +51,28 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def check_production_settings(settings: Settings) -> None:
+    """Refuse to start in production with unsafe settings, and shout about risky ones."""
+    if settings.environment.lower() != "production":
+        return
+    problems = []
+    if len(settings.secret_key) < 32 or "replace-me" in settings.secret_key.lower():
+        problems.append("SECRET_KEY must be a long random string (at least 32 characters)")
+    if settings.database_url.startswith("sqlite"):
+        problems.append("DATABASE_URL must point to PostgreSQL, not SQLite")
+    if "localhost" in settings.frontend_url or "127.0.0.1" in settings.frontend_url:
+        problems.append("FRONTEND_URL must be your real website address")
+    if problems:
+        raise RuntimeError("Unsafe production configuration:\n- " + "\n- ".join(problems))
+
+    import logging
+
+    log = logging.getLogger(__name__)
+    if settings.enable_docs:
+        log.warning("ENABLE_DOCS is true in production: /docs is public")
+    if not settings.trust_proxy_headers:
+        log.warning("TRUST_PROXY_HEADERS is false: behind Railway every visitor looks like one IP to the rate limiter")
+    if any("localhost" in o or "127.0.0.1" in o for o in settings.cors_origin_list):
+        log.warning("CORS_ORIGINS still allows localhost")
