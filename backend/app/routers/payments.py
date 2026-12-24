@@ -2,13 +2,14 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 import stripe
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
 from sqlalchemy import select, update
 from sqlalchemy.orm import selectinload
 
+from .. import mailer
 from ..config import get_settings
 from ..deps import CurrentUser, DbSession
-from ..models import Order, Product
+from ..models import Order, Product, User
 from ..schemas import CheckoutSessionOut
 
 logger = logging.getLogger(__name__)
@@ -86,7 +87,7 @@ def _order_from_session(db, session) -> "Order | None":
 
 
 @webhook_router.post("/stripe")
-async def stripe_webhook(request: Request, db: DbSession):
+async def stripe_webhook(request: Request, db: DbSession, background: BackgroundTasks):
     """Stripe calls this when a payment finishes. The signature proves the call really came from Stripe."""
     settings = get_settings()
     payload = await request.body()
@@ -113,6 +114,11 @@ async def stripe_webhook(request: Request, db: DbSession):
                 order.status = "paid"
                 order.paid_at = datetime.now(timezone.utc)
                 db.commit()
+                # Only reached on the first delivery of the event, so the customer gets one email.
+                buyer = db.get(User, order.user_id)
+                if buyer is not None:
+                    subject, html, text = mailer.order_confirmation_email(order, buyer.full_name)
+                    background.add_task(mailer.send_email, buyer.email, subject, html, text)
         elif order.status == "cancelled":
             # Paid after the order was cancelled: needs a manual refund from the Stripe dashboard.
             logger.error("Order %s was paid after being cancelled (session %s)", order.id, session["id"])

@@ -8,6 +8,7 @@ os.environ["STRIPE_WEBHOOK_SECRET"] = "whsec_test"
 os.environ["CLOUDINARY_CLOUD_NAME"] = "demo"
 os.environ["CLOUDINARY_API_KEY"] = "123"
 os.environ["CLOUDINARY_API_SECRET"] = "secret"
+os.environ["RESEND_API_KEY"] = ""
 os.environ["FRONTEND_URL"] = "http://localhost:5173"
 
 import pytest  # noqa: E402

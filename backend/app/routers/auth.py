@@ -1,13 +1,22 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 
+from .. import mailer
+from ..config import get_settings
 from ..deps import CurrentUser, DbSession
 from ..models import User
-from ..schemas import Token, UserCreate, UserOut
-from ..security import create_access_token, hash_password, verify_password
+from ..schemas import ForgotPassword, MessageOut, ResetPassword, Token, UserCreate, UserOut
+from ..security import (
+    create_access_token,
+    create_password_reset_token,
+    hash_password,
+    password_matches_fingerprint,
+    read_password_reset_token,
+    verify_password,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -40,3 +49,32 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DbSession):
 @router.get("/me", response_model=UserOut)
 def me(user: CurrentUser):
     return user
+
+
+@router.post("/forgot-password", response_model=MessageOut, status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(payload: ForgotPassword, background: BackgroundTasks, db: DbSession):
+    """Email a reset link. The reply is identical whether or not the email has an account."""
+    settings = get_settings()
+    user = db.scalar(select(User).where(User.email == payload.email.lower()))
+    if user is not None and user.is_active:
+        token = create_password_reset_token(user.id, user.hashed_password)
+        link = f"{settings.frontend_url.rstrip('/')}/reset-password?token={token}"
+        subject, html, text = mailer.password_reset_email(user.full_name, link, settings.password_reset_expire_minutes)
+        # Sent after the reply, so the page does not wait for the email service.
+        background.add_task(mailer.send_email, user.email, subject, html, text)
+    return MessageOut(message="If that email has an account, we have sent a link to reset the password.")
+
+
+@router.post("/reset-password", response_model=MessageOut)
+def reset_password(payload: ResetPassword, db: DbSession):
+    invalid = HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This reset link is invalid or has expired")
+    decoded = read_password_reset_token(payload.token)
+    if decoded is None:
+        raise invalid
+    user_id, fingerprint = decoded
+    user = db.get(User, user_id)
+    if user is None or not user.is_active or not password_matches_fingerprint(user.hashed_password, fingerprint):
+        raise invalid
+    user.hashed_password = hash_password(payload.password)
+    db.commit()
+    return MessageOut(message="Your password has been changed. You can now log in.")

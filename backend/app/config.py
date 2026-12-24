@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""
     cloudinary_api_secret: str = ""
+    # Email, sent through Resend (resend.com). Without a key, emails are only printed to the server log.
+    resend_api_key: str = ""
+    # Until you verify your own domain with Resend, this test sender only delivers to your own address.
+    email_from: str = "Furniture Shop <onboarding@resend.dev>"
+    password_reset_expire_minutes: int = 30
     # Where Stripe sends the customer back to (your React app).
     frontend_url: str = "http://localhost:5173"
     # Unpaid orders are cancelled and their stock released after this many minutes (Stripe minimum is 30).

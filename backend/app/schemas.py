@@ -169,3 +169,23 @@ class OrderStatusUpdate(BaseModel):
 
 class UploadOut(BaseModel):
     url: str
+
+
+class ForgotPassword(BaseModel):
+    email: EmailStr
+
+
+class ResetPassword(BaseModel):
+    token: str = Field(min_length=10, max_length=2000)
+    password: str = Field(min_length=8, max_length=64)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password is too long")
+        return value
+
+
+class MessageOut(BaseModel):
+    message: str
