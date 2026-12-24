@@ -10,7 +10,7 @@ import sys
 from sqlalchemy import select
 
 from app import models  # noqa: F401
-from app.database import Base, SessionLocal, engine
+from app.database import SessionLocal
 from app.models import User
 from app.security import hash_password
 
@@ -22,7 +22,6 @@ def main() -> None:
     args = parser.parse_args()
     email = args.email.lower()
 
-    Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == email))
         if user:

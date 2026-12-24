@@ -5,7 +5,7 @@ Run from the project root:  python -m scripts.seed
 from sqlalchemy import select
 
 from app import models  # noqa: F401
-from app.database import Base, SessionLocal, engine
+from app.database import SessionLocal
 from app.models import Category, Product
 from app.utils import slugify
 
@@ -48,7 +48,6 @@ PRODUCTS = [
 
 
 def main() -> None:
-    Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         categories = {}
         for name, description in CATEGORIES.items():

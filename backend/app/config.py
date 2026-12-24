@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     app_name: str = "Furniture Store API"
     # SQLite by default so local development never touches a live database.
     database_url: str = "sqlite:///./furniture.db"
+    # Set to false in production to hide /docs, /redoc and /openapi.json.
+    enable_docs: bool = True
     # Required: no default on purpose, so a missing secret fails loudly.
     secret_key: str
     jwt_algorithm: str = "HS256"

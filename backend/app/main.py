@@ -1,24 +1,23 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401  (registers the tables with SQLAlchemy)
 from .config import get_settings
-from .database import Base, engine
 from .routers import auth, cart, orders, payments, products, uploads
 
 settings = get_settings()
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Creates any missing tables. Once the schema changes often, switch to Alembic migrations.
-    Base.metadata.create_all(bind=engine)
-    yield
-
-
-app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+# Tables are created and changed with Alembic migrations (`alembic upgrade head`), not at start-up.
+# In production set ENABLE_DOCS=false so the interactive API pages are not public.
+docs = settings.enable_docs
+app = FastAPI(
+    title=settings.app_name,
+    version="0.1.0",
+    docs_url="/docs" if docs else None,
+    redoc_url="/redoc" if docs else None,
+    openapi_url="/openapi.json" if docs else None,
+)
 
 app.add_middleware(
     CORSMiddleware,
