@@ -8,9 +8,11 @@ settings = get_settings()
 
 
 def _normalise_url(url: str) -> str:
-    # Railway and Heroku style URLs start with postgres://, which SQLAlchemy 2 rejects.
-    if url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql://", 1)
+    # Railway gives postgres:// or postgresql:// addresses. Name the driver explicitly, because newer
+    # SQLAlchemy versions would otherwise pick psycopg 3, which is not installed.
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg2://" + url[len(prefix):]
     return url
 
 
