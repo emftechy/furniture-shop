@@ -8,11 +8,13 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import CheckoutCancelled from './pages/CheckoutCancelled'
 import CheckoutSuccess from './pages/CheckoutSuccess'
+import ForgotPassword from './pages/ForgotPassword'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Orders from './pages/Orders'
 import ProductDetail from './pages/ProductDetail'
 import Register from './pages/Register'
+import ResetPassword from './pages/ResetPassword'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminOrders from './pages/admin/AdminOrders'
 import AdminProducts from './pages/admin/AdminProducts'
@@ -39,6 +41,8 @@ export default function App() {
             <Route path="products/:slug" element={<ProductDetail />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
+            <Route path="forgot-password" element={<ForgotPassword />} />
+            <Route path="reset-password" element={<ResetPassword />} />
             <Route
               path="cart"
               element={

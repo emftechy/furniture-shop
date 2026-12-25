@@ -12,17 +12,20 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [view, setView] = useState('active') // 'active' or 'hidden'
 
   useEffect(() => {
     setLoading(true)
-    api(`/products?page=${page}&page_size=${PAGE_SIZE}&sort=newest`)
+    const path = view === 'hidden' ? '/admin/products/hidden' : '/products'
+    const extra = view === 'hidden' ? '' : '&sort=newest'
+    api(`${path}?page=${page}&page_size=${PAGE_SIZE}${extra}`)
       .then((result) => {
         setData(result)
         setError('')
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false))
-  }, [page, reload])
+  }, [page, reload, view])
 
   async function hide(product) {
     if (!window.confirm(`Hide "${product.name}" from the shop? Past orders keep it.`)) return
@@ -34,15 +37,46 @@ export default function AdminProducts() {
     }
   }
 
+  async function restore(product) {
+    try {
+      await api(`/admin/products/${product.id}/restore`, { method: 'POST' })
+      setReload((n) => n + 1)
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  function switchView(next) {
+    setView(next)
+    setPage(1)
+    setError('')
+  }
+
   const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE))
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm text-gray-600">{data.total} products in the shop</p>
-        <Link to="/admin/products/new" className={primaryButton}>
-          Add product
-        </Link>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2">
+          {['active', 'hidden'].map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => switchView(tab)}
+              className={`rounded-md border px-3 py-1.5 text-sm capitalize ${
+                view === tab ? 'border-amber-700 bg-amber-50 font-semibold text-amber-800' : 'bg-white text-gray-700'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+          <span className="self-center text-sm text-gray-600">{data.total} products</span>
+        </div>
+        {view === 'active' && (
+          <Link to="/admin/products/new" className={primaryButton}>
+            Add product
+          </Link>
+        )}
       </div>
 
       {error && <p className="mb-3 text-red-600">{error}</p>}
@@ -67,12 +101,20 @@ export default function AdminProducts() {
                 <td className="p-3">{formatPrice(product.price_pence)}</td>
                 <td className={`p-3 ${product.stock === 0 ? 'font-semibold text-red-600' : ''}`}>{product.stock}</td>
                 <td className="flex justify-end gap-2 p-3">
-                  <Link to={`/admin/products/${product.slug}/edit`} className={secondaryButton}>
-                    Edit
-                  </Link>
-                  <button className={secondaryButton} onClick={() => hide(product)}>
-                    Hide
-                  </button>
+                  {view === 'active' ? (
+                    <>
+                      <Link to={`/admin/products/${product.slug}/edit`} className={secondaryButton}>
+                        Edit
+                      </Link>
+                      <button className={secondaryButton} onClick={() => hide(product)}>
+                        Hide
+                      </button>
+                    </>
+                  ) : (
+                    <button className={secondaryButton} onClick={() => restore(product)}>
+                      Restore
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

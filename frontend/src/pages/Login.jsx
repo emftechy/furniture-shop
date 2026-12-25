@@ -63,7 +63,12 @@ export default function Login() {
           {busy ? 'Logging in...' : 'Log in'}
         </button>
       </form>
-      <p className="mt-4 text-sm text-gray-600">
+      <p className="mt-4 text-sm">
+        <Link to="/forgot-password" className="text-amber-700 underline">
+          Forgot your password?
+        </Link>
+      </p>
+      <p className="mt-2 text-sm text-gray-600">
         New here?{' '}
         <Link to="/register" state={location.state} className="text-amber-700 underline">
           Create an account
