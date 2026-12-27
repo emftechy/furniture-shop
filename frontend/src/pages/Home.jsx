@@ -59,7 +59,7 @@ export default function Home() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">Furniture and office desks</h1>
+      <h1 className="mb-4 text-2xl font-bold">Student study material</h1>
 
       <div className="mb-6 grid gap-3 rounded-lg border bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
         <form

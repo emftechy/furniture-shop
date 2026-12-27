@@ -16,7 +16,7 @@ export default function Layout() {
       <header className="border-b bg-white">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
           <Link to="/" className="text-xl font-bold text-amber-800">
-            Furniture Shop
+            Student Shop
           </Link>
 
           <div className="flex flex-wrap items-center gap-2 text-sm">
