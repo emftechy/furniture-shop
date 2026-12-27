@@ -72,7 +72,7 @@ export default function Layout() {
       </main>
 
       <footer className="border-t bg-white py-4 text-center text-sm text-gray-500">
-        Furniture Shop &middot; a portfolio project
+        Furniture Shop &middot; A Portfolio Project
       </footer>
     </div>
   )
